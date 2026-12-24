@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { splitByGroup } from "./results.js";
 
 const NAVY = "#1B3A6B";
 const GOLD = "#C9A84C";
@@ -201,7 +202,14 @@ CRITICAL RULES:
 - Do NOT rewrite the entire lesson. Focus on MODIFICATIONS to the original.
 - For EACH element selected, provide 2-3 specific changes with examples.
 - Be specific and actionable, not vague.
-- Total response must be under 700 words.
+- Keep each learner group under 350 words. Finish every group completely.
+- Write each group's name on a line by itself, exactly as given below.
+
+ACCURACY RULES:
+- Simplify the language, never the facts. Every simplified explanation, flowchart, word bank, sentence starter and answer must still be correct.
+- Do not turn "it depends" into a definite result. Use words like "usually," "may" or "could" when the outcome is not certain.
+- Do not add a cause and effect the lesson does not support. Example: when a price goes up, customers usually buy less, but the business could earn more or less money, depending on how many customers it loses.
+- Check each cause and effect step before you write it. If a step is not always true, say what it depends on.
 
 ORIGINAL LESSON INFO:
 Subject: ${subject || "General"}
@@ -260,7 +268,7 @@ Remember: Provide 2-3 specific modifications per element, not just one-liners. I
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           model: "claude-haiku-4-5-20251001",
-          max_tokens: 1200,
+          max_tokens: 2500,
           messages: [{ role: "user", content: buildPrompt() }],
           toolkitPassword: unlockedPw
         })
@@ -277,45 +285,12 @@ Remember: Provide 2-3 specific modifications per element, not just one-liners. I
       const text = (json.content || []).filter(b => b.type === "text").map(b => b.text).join("");
       if (!text) { setError("Nothing returned. Try again."); return; }
 
-      // Parse sections by level headers
-      const levelLabels = {
-        below: ["BELOW GRADE LEVEL", "BELOW-GRADE LEVEL", "BELOW GRADE"],
-        above: ["ABOVE GRADE LEVEL", "ABOVE-GRADE LEVEL", "ABOVE GRADE"],
-        ell: ["ENGLISH LANGUAGE LEARNERS", "ELL", "ENGLISH LEARNERS"],
-        iep: ["IEP", "IEP / SPECIAL NEEDS", "SPECIAL NEEDS", "IEP/SPECIAL NEEDS"],
-      };
-
-      const parsed = {};
-      const lines = text.split("\n");
-      let currentLevel = null;
-      let currentLines = [];
-
-      lines.forEach(line => {
-        const upper = line.toUpperCase().trim().replace(/[#*]/g, "").trim();
-        let matched = null;
-        for (const [key, labels] of Object.entries(levelLabels)) {
-          if (selectedLevels.includes(key) && labels.some(l => upper.includes(l))) {
-            matched = key;
-            break;
-          }
-        }
-        if (matched) {
-          if (currentLevel && currentLines.length) {
-            parsed[currentLevel] = currentLines.join("\n").trim();
-          }
-          currentLevel = matched;
-          currentLines = [];
-        } else if (currentLevel) {
-          currentLines.push(line);
-        }
-      });
-      if (currentLevel && currentLines.length) {
-        parsed[currentLevel] = currentLines.join("\n").trim();
+      if (json.stop_reason === "max_tokens") {
+        setError("That one ran too long to finish. Try one learner group or fewer things to change.");
+        return;
       }
-
-      if (Object.keys(parsed).length === 0) {
-        parsed["below"] = text;
-      }
+      const parsed = splitByGroup(text, selectedLevels);
+      if (!parsed) { setError("Part of the result was missing. Please try again."); return; }
 
       setResults(parsed);
       setActiveTab(Object.keys(parsed)[0]);
