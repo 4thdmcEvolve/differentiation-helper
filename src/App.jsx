@@ -210,6 +210,7 @@ ACCURACY RULES:
 - Do not turn "it depends" into a definite result. Use words like "usually," "may" or "could" when the outcome is not certain.
 - Do not add a cause and effect the lesson does not support. Example: when a price goes up, customers usually buy less, but the business could earn more or less money, depending on how many customers it loses.
 - Check each cause and effect step before you write it. If a step is not always true, say what it depends on.
+- Before you answer, reread every flowchart, diagram, matching task and answer choice. Check each arrow and each match on its own. Remove any step that goes beyond what the lesson says or is not always true.
 - Keep every term and concept the lesson requires students to use. Never suggest removing one, replacing it with an everyday phrase, or saving it for later. Keep the term and make it easier to learn: a plain definition, a picture, an example, or a sentence frame that uses it.
 - Definitions must be accurate as well as simple. Example: equilibrium price is "the price where the amount for sale equals the amount customers want to buy," not "the fair price."
 
@@ -269,8 +270,10 @@ Remember: Provide 2-3 specific modifications per element, not just one-liners. I
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          model: "claude-haiku-4-5-20251001",
-          max_tokens: 2500,
+          model: "claude-haiku-5-5",
+          max_tokens: 16000, // includes the model's own thinking, so keep this high
+          thinking: { type: "adaptive" },
+          output_config: { effort: "medium" },
           messages: [{ role: "user", content: buildPrompt() }],
           toolkitPassword: unlockedPw
         })
@@ -285,12 +288,11 @@ Remember: Provide 2-3 specific modifications per element, not just one-liners. I
       const json = await res.json();
       if (json.error) { setError("Error: " + json.error.message); return; }
       const text = (json.content || []).filter(b => b.type === "text").map(b => b.text).join("");
-      if (!text) { setError("Nothing returned. Try again."); return; }
-
       if (json.stop_reason === "max_tokens") {
         setError("That one ran too long to finish. Try one learner group or fewer things to change.");
         return;
       }
+      if (!text) { setError("Nothing returned. Try again."); return; }
       const parsed = splitByGroup(text, selectedLevels);
       if (!parsed) { setError("Part of the result was missing. Please try again."); return; }
 
