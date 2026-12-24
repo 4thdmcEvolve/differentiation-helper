@@ -210,6 +210,8 @@ ACCURACY RULES:
 - Do not turn "it depends" into a definite result. Use words like "usually," "may" or "could" when the outcome is not certain.
 - Do not add a cause and effect the lesson does not support. Example: when a price goes up, customers usually buy less, but the business could earn more or less money, depending on how many customers it loses.
 - Check each cause and effect step before you write it. If a step is not always true, say what it depends on.
+- Keep every term and concept the lesson requires students to use. Never suggest removing one, replacing it with an everyday phrase, or saving it for later. Keep the term and make it easier to learn: a plain definition, a picture, an example, or a sentence frame that uses it.
+- Definitions must be accurate as well as simple. Example: equilibrium price is "the price where the amount for sale equals the amount customers want to buy," not "the fair price."
 
 ORIGINAL LESSON INFO:
 Subject: ${subject || "General"}
